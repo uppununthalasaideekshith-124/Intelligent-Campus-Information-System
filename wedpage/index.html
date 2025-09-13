@@ -1,0 +1,246 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Campus Information System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tab-button.active {
+            background-color: white;
+            color: #4b5563; /* Gray-700 */
+        }
+
+        /* Custom styles for the campus map canvas */
+        #campus-map {
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden max-w-4xl w-full p-8 transition-all duration-500 ease-in-out transform">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight">
+                Intelligent Campus Information System
+            </h1>
+            <p class="mt-2 text-lg text-gray-500">Your guide to campus life.</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="flex justify-center bg-gray-200 rounded-full p-1 mb-8 shadow-inner">
+            <button id="announcements-tab" class="tab-button active px-6 py-3 text-sm md:text-base font-semibold text-gray-700 rounded-full transition-all duration-300 ease-in-out hover:bg-white hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">Announcements</button>
+            <button id="map-tab" class="tab-button px-6 py-3 text-sm md:text-base font-semibold text-gray-700 rounded-full transition-all duration-300 ease-in-out hover:bg-white hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">Campus Map</button>
+            <button id="directory-tab" class="tab-button px-6 py-3 text-sm md:text-base font-semibold text-gray-700 rounded-full transition-all duration-300 ease-in-out hover:bg-white hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2">Directory</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <div id="content-container">
+
+            <!-- Announcements Section -->
+            <section id="announcements-content" class="tab-content active space-y-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Latest News & Events</h2>
+                <div class="bg-gray-50 p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-900">Annual Tech Symposium - Call for Papers</h3>
+                    <p class="text-sm text-gray-500 mt-1">October 26, 2025</p>
+                    <p class="text-gray-700 mt-2">Submit your research papers for the upcoming symposium. We are looking for innovative ideas in AI, machine learning, and data science. The deadline for submission is November 15th.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-900">Student Wellness Workshop</h3>
+                    <p class="text-sm text-gray-500 mt-1">October 24, 2025</p>
+                    <p class="text-gray-700 mt-2">Join us for a free workshop on mental health and stress management. Our expert counselors will share tips and techniques to help you thrive on campus.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-900">Campus-wide Power Outage Scheduled</h3>
+                    <p class="text-sm text-gray-500 mt-1">October 22, 2025</p>
+                    <p class="text-gray-700 mt-2">A planned power outage for maintenance will occur on October 25th from 6:00 AM to 8:00 AM. Please save your work and power down all devices beforehand.</p>
+                </div>
+            </section>
+
+            <!-- Campus Map Section -->
+            <section id="map-content" class="tab-content">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Interactive Campus Map</h2>
+                <div class="relative w-full h-80 md:h-96 bg-gray-50 rounded-2xl shadow-inner border border-gray-200 p-2 overflow-hidden">
+                    <canvas id="campus-map" class="w-full h-full"></canvas>
+                    <div id="building-info" class="absolute bottom-4 left-4 bg-gray-800 text-white text-sm px-4 py-2 rounded-lg shadow-lg hidden opacity-0 transition-opacity duration-300"></div>
+                </div>
+            </section>
+
+            <!-- Directory Section -->
+            <section id="directory-content" class="tab-content space-y-4">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Key Contacts & Directory</h2>
+                <div class="bg-gray-50 p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-900">Registrar's Office</h3>
+                    <p class="text-gray-700 mt-1">Email: registrar@campus.edu</p>
+                    <p class="text-gray-700">Phone: (123) 456-7890</p>
+                    <p class="text-gray-500 text-sm mt-2">For academic records, registration, and transcripts.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-900">Admissions Department</h3>
+                    <p class="text-gray-700 mt-1">Email: admissions@campus.edu</p>
+                    <p class="text-gray-700">Phone: (123) 456-7891</p>
+                    <p class="text-gray-500 text-sm mt-2">For prospective students and application inquiries.</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-semibold text-gray-900">IT Help Desk</h3>
+                    <p class="text-gray-700 mt-1">Email: helpdesk@campus.edu</p>
+                    <p class="text-gray-700">Phone: (123) 456-7892</p>
+                    <p class="text-gray-500 text-sm mt-2">For technical support, network issues, and campus software.</p>
+                </div>
+            </section>
+
+        </div>
+
+    </div>
+
+    <!-- JavaScript for interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab-button');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            // Function to handle tab switching
+            function switchTab(targetId) {
+                contents.forEach(content => {
+                    if (content.id === targetId) {
+                        content.classList.add('active');
+                    } else {
+                        content.classList.remove('active');
+                    }
+                });
+                tabs.forEach(tab => {
+                    if (tab.id === targetId.replace('-content', '-tab')) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+            }
+
+            // Event listeners for tab buttons
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetId = tab.id.replace('-tab', '-content');
+                    switchTab(targetId);
+                });
+            });
+
+            // Map drawing logic
+            const canvas = document.getElementById('campus-map');
+            const ctx = canvas.getContext('2d');
+            const buildingInfo = document.getElementById('building-info');
+            let buildings = [];
+
+            // Define the buildings on the map
+            function defineBuildings() {
+                buildings = [
+                    { x: 50, y: 50, width: 150, height: 100, name: 'Science Hall' },
+                    { x: 250, y: 180, width: 120, height: 80, name: 'Library' },
+                    { x: 450, y: 70, width: 100, height: 150, name: 'Student Center' },
+                    { x: 100, y: 220, width: 180, height: 100, name: 'Engineering Building' },
+                    { x: 500, y: 280, width: 80, height: 80, name: 'Gymnasium' }
+                ];
+            }
+
+            // Draw the map on the canvas
+            function drawMap() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#f9fafb';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                buildings.forEach(building => {
+                    ctx.fillStyle = '#6b7280'; // Gray color for buildings
+                    ctx.fillRect(building.x, building.y, building.width, building.height);
+                    ctx.fillStyle = '#e5e7eb'; // Light gray border
+                    ctx.strokeStyle = '#d1d5db';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(building.x, building.y, building.width, building.height);
+                    
+                    // Building labels
+                    ctx.fillStyle = '#1f2937';
+                    ctx.font = '14px Inter';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(building.name, building.x + building.width / 2, building.y + building.height / 2);
+                });
+            }
+            
+            // Resize canvas on window resize
+            function resizeCanvas() {
+                const rect = canvas.parentNode.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                defineBuildings();
+                drawMap();
+            }
+
+            // Check for building collision on mouse move
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                let hoveredBuilding = null;
+                for (const building of buildings) {
+                    if (x > building.x && x < building.x + building.width &&
+                        y > building.y && y < building.y + building.height) {
+                        hoveredBuilding = building;
+                        break;
+                    }
+                }
+
+                if (hoveredBuilding) {
+                    canvas.style.cursor = 'pointer';
+                    buildingInfo.textContent = hoveredBuilding.name;
+                    buildingInfo.style.left = `${e.clientX - rect.left + 15}px`;
+                    buildingInfo.style.top = `${e.clientY - rect.top + 15}px`;
+                    buildingInfo.classList.remove('hidden');
+                    setTimeout(() => buildingInfo.style.opacity = '1', 10);
+                } else {
+                    canvas.style.cursor = 'default';
+                    buildingInfo.classList.add('hidden');
+                    buildingInfo.style.opacity = '0';
+                }
+            });
+
+            // Initial setup
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+        });
+    </script>
+
+</body>
+</html>
